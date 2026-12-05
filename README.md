@@ -66,8 +66,10 @@ The server provides several tools for managing personal finances:
 
 Available commands:
 
-- `npm run dev`: Launch [MCP Inspector](https://github.com/modelcontextprotocol/inspector) against the server (`tsx src/server.ts`)
-- `npm run start`: Run the production server
+- `npm run dev`: Launch [MCP Inspector](https://github.com/modelcontextprotocol/inspector) against the stdio server (`tsx src/server.ts`)
+- `npm run dev:http`: Run the Streamable HTTP server in development (`tsx src/http.ts`)
+- `npm run start`: Run the stdio server
+- `npm run start:http`: Run the built Streamable HTTP server (`node dist/http.js`)
 - `npm run build`: Build the project
 - `npm run lint`: Run linting checks
 - `npm run format`: Format code
@@ -77,11 +79,18 @@ Available commands:
 
 ### Environment Variables
 
-- `BUDGETSCO_ACCESS_TOKEN` (required): Your Budgetsco personal access token
+- `BUDGETSCO_ACCESS_TOKEN` (required for stdio mode): Your Budgetsco personal access token
+- `BUDGETSCO_API_URL` (optional): Override the Budgetsco API base URL (defaults to `https://budgetsco.fly.dev/api`)
+- `OAUTH_JWE_SECRET` (required in production HTTP mode): Secret used to encrypt OAuth clients, codes, and tokens as JWEs
+- `PUBLIC_URL` (optional, HTTP mode): Public base URL for OAuth metadata/issuer (defaults to `http://127.0.0.1:<PORT>`)
+- `PORT` (optional, HTTP mode): Port for the HTTP server (defaults to `8080`)
+- `HOST` (optional, HTTP mode): Host for the HTTP server (defaults to `0.0.0.0`)
 
 ### Client Configuration
 
-To use this MCP server with clients like Claude, add the following configuration:
+#### Local (stdio)
+
+To use the local stdio MCP server with clients like Claude, add the following configuration:
 
 ```json
 {
@@ -96,6 +105,40 @@ To use this MCP server with clients like Claude, add the following configuration
   }
 }
 ```
+
+#### Hosted (Streamable HTTP)
+
+Connect your MCP client to `https://budgetsco-mcp.fly.dev/mcp` and complete the OAuth prompt in your browser (paste your Budgetsco Personal Access Token once when prompted).
+
+For clients that do not use OAuth, you can still pass your token directly in the `Authorization` header:
+
+```json
+{
+  "mcpServers": {
+    "budgetsco": {
+      "type": "http",
+      "url": "https://budgetsco-mcp.fly.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+## Hosting on Fly.io
+
+This repository includes a `Dockerfile` and `fly.toml` configured for a stateless Streamable HTTP server in the `fra` region with scale-to-zero (`min_machines_running = 0`).
+
+```bash
+fly launch --copy-config --no-deploy
+fly secrets set OAUTH_JWE_SECRET="$(openssl rand -hex 32)"
+fly deploy --ha=false
+```
+
+### Automated Deployment (GitHub Actions)
+
+[`.github/workflows/deploy-to-prod.yml`](.github/workflows/deploy-to-prod.yml) deploys to Fly.io automatically on pushes to `main` or manual `workflow_dispatch`. Add `FLY_API_TOKEN` to the `production` GitHub environment secrets (created via `fly tokens create deploy -x 999999h`).
 
 ## License
 

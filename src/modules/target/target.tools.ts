@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { callApi } from "../../utils/api.utils.js";
 import {
-  BudgetInputSchema,
+  BudgetInputBaseSchema,
   parseBudgetFilterInput,
   parseBudgetInput,
   TargetFilterSchema,
@@ -58,7 +58,7 @@ export function registerTargetTools(server: McpServer) {
         readOnlyHint: false,
       },
       description: "Set budget for categories",
-      inputSchema: BudgetInputSchema,
+      inputSchema: BudgetInputBaseSchema,
       title: "Set Budget",
     },
     async (args) => ({

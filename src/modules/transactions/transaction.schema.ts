@@ -18,7 +18,7 @@ export const decimal = ({
     .or(z.number())
     .refine((value) => {
       try {
-        return new Decimal(value);
+        return new Decimal(value).isFinite();
       } catch {
         return false;
       }
@@ -44,11 +44,10 @@ export const PaymentModesSchema = z.enum([
   "UPI",
 ]);
 
-export const TransactionInputSchema = z.object({
-  amount: decimal({
-    errorMsg: "Amount must be greater than zero",
-    path: ["amount"],
-  }).describe("Amount of the transaction"),
+export const DecimalInputSchema = z.union([z.string(), z.number()]);
+
+export const TransactionInputBaseSchema = z.object({
+  amount: DecimalInputSchema.describe("Amount of the transaction"),
   category: z
     .string()
     .min(1, "Please select a category")
@@ -71,6 +70,13 @@ export const TransactionInputSchema = z.object({
   type: z
     .enum(["income", "expense", "investment"])
     .describe("Type of the transaction"),
+});
+
+export const TransactionInputSchema = TransactionInputBaseSchema.extend({
+  amount: decimal({
+    errorMsg: "Amount must be greater than zero",
+    path: ["amount"],
+  }).describe("Amount of the transaction"),
 });
 
 export const TransactionFilterSchema = z.object({
