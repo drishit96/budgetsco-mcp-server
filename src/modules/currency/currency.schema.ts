@@ -143,9 +143,7 @@ export const CURRENCY_CODES = [
 const currencyInput = {
   currency: z
     .enum(CURRENCY_CODES, {
-      errorMap: (_val, ctx) => {
-        return { message: `'${ctx.data}' currency is not supported yet` };
-      },
+      error: (issue) => `'${issue.input}' currency is not supported yet`,
     })
     .nullish(),
 };
