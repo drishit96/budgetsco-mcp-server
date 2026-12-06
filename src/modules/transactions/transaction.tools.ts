@@ -7,7 +7,7 @@ import {
   parseTransactionInput,
   TransactionDeleteInputSchema,
   TransactionFilterSchema,
-  TransactionInputSchema,
+  TransactionInputBaseSchema,
 } from "./transaction.schema.js";
 
 export async function createTransaction(args: unknown): Promise<string> {
@@ -107,7 +107,7 @@ export function registerTransactionsTools(server: McpServer) {
         readOnlyHint: false,
       },
       description: "Create new transaction.",
-      inputSchema: TransactionInputSchema,
+      inputSchema: TransactionInputBaseSchema,
       title: "Create new transaction",
     },
     async (args) => ({
@@ -125,7 +125,7 @@ export function registerTransactionsTools(server: McpServer) {
         readOnlyHint: false,
       },
       description: "Edit an existing transaction.",
-      inputSchema: TransactionInputSchema,
+      inputSchema: TransactionInputBaseSchema,
       title: "Edit transaction",
     },
     async (args) => ({

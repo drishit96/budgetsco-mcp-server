@@ -1,3 +1,7 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import { BUDGETSCO_API_BASE_URL } from "./urls.js";
+
 interface ApiRequestConfig {
   body?: unknown;
   method?: "DELETE" | "GET" | "POST";
@@ -11,13 +15,32 @@ interface ApiResponse<T = unknown> {
   statusText: string;
 }
 
+/**
+ * Error thrown when the upstream Budgetsco API responds with a non-2xx HTTP status.
+ */
+export class ApiError extends Error {
+  readonly body: unknown;
+  readonly status: number;
+  readonly statusText: string;
+
+  constructor(params: { body: unknown; status: number; statusText: string }) {
+    super(JSON.stringify(params));
+    this.name = "ApiError";
+    this.body = params.body;
+    this.status = params.status;
+    this.statusText = params.statusText;
+  }
+}
+
+const accessTokenStorage = new AsyncLocalStorage<string>();
+
 export async function callApi<T>({
   body,
   method = "GET",
   path,
   queryParams,
 }: ApiRequestConfig): Promise<ApiResponse<T>> {
-  const url = new URL(`https://budgetsco.fly.dev/api${path}`);
+  const url = new URL(`${getApiBaseUrl()}${path}`);
 
   if (queryParams) {
     Object.entries(queryParams).forEach(([key, values]) => {
@@ -29,10 +52,11 @@ export async function callApi<T>({
 
   const response = await fetch(url.toString(), {
     headers: {
-      Authorization: `Bearer ${process.env.BUDGETSCO_ACCESS_TOKEN}`,
+      Authorization: `Bearer ${getAccessToken()}`,
       "Content-Type": "application/json",
     },
     method,
+    signal: AbortSignal.timeout(30_000),
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
 
@@ -47,13 +71,11 @@ export async function callApi<T>({
   }
 
   if (!response.ok) {
-    throw new Error(
-      JSON.stringify({
-        body: responseBody,
-        status: response.status,
-        statusText: response.statusText,
-      }),
-    );
+    throw new ApiError({
+      body: responseBody,
+      status: response.status,
+      statusText: response.statusText,
+    });
   }
 
   return {
@@ -61,4 +83,30 @@ export async function callApi<T>({
     status: response.status,
     statusText: response.statusText,
   };
+}
+
+/**
+ * Runs a function within an async context bound to the given Budgetsco access token.
+ */
+export function runWithAccessToken<T>(token: string, fn: () => T): T {
+  return accessTokenStorage.run(token, fn);
+}
+
+function getAccessToken(): string {
+  const token =
+    accessTokenStorage.getStore() ?? process.env.BUDGETSCO_ACCESS_TOKEN;
+
+  if (!token) {
+    throw new Error(
+      "Missing Budgetsco access token. Provide a Bearer token or set BUDGETSCO_ACCESS_TOKEN.",
+    );
+  }
+
+  return token;
+}
+
+function getApiBaseUrl(): string {
+  const configured =
+    process.env.BUDGETSCO_API_URL?.trim() || BUDGETSCO_API_BASE_URL;
+  return configured.replace(/\/+$/, "");
 }

@@ -3,6 +3,7 @@ import z from "zod";
 import { safeParseObjectToSchema } from "../../utils/schema.utils.js";
 import {
   decimal,
+  DecimalInputSchema,
   PaymentModesSchema,
 } from "../transactions/transaction.schema.js";
 
@@ -23,11 +24,8 @@ export const RecurringTransactionFilterSchema = z.object({
     ),
 });
 
-export const RecurringTransactionInputSchema = z.object({
-  amount: decimal({
-    errorMsg: "Amount must be greater than zero",
-    path: ["amount"],
-  }).describe("Amount of the recurring transaction"),
+export const RecurringTransactionInputBaseSchema = z.object({
+  amount: DecimalInputSchema.describe("Amount of the recurring transaction"),
   category: z
     .string()
     .min(1, "Please select a category")
@@ -65,6 +63,14 @@ export const RecurringTransactionInputSchema = z.object({
     .enum(["income", "expense", "investment"])
     .describe("Type of the recurring transaction"),
 });
+
+export const RecurringTransactionInputSchema =
+  RecurringTransactionInputBaseSchema.extend({
+    amount: decimal({
+      errorMsg: "Amount must be greater than zero",
+      path: ["amount"],
+    }).describe("Amount of the recurring transaction"),
+  });
 
 export const RecurringTransactionActionsSchema = z.object({
   transactionId: z

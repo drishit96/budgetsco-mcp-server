@@ -7,7 +7,7 @@ import {
   parseRecurringTransactionInput,
   RecurringTransactionActionsSchema,
   RecurringTransactionFilterSchema,
-  RecurringTransactionInputSchema,
+  RecurringTransactionInputBaseSchema,
 } from "./recurringTransaction.schema.js";
 
 export async function createRecurringTransaction(
@@ -125,7 +125,7 @@ export function registerRecurringTransactionTool(server: McpServer) {
         readOnlyHint: false,
       },
       description: "Create a recurring transaction",
-      inputSchema: RecurringTransactionInputSchema,
+      inputSchema: RecurringTransactionInputBaseSchema,
       title: "Create Recurring Transaction",
     },
     async (args) => ({
@@ -143,7 +143,7 @@ export function registerRecurringTransactionTool(server: McpServer) {
         readOnlyHint: false,
       },
       description: "Edit a recurring transaction",
-      inputSchema: RecurringTransactionInputSchema,
+      inputSchema: RecurringTransactionInputBaseSchema,
       title: "Edit Recurring Transaction",
     },
     async (args) => ({

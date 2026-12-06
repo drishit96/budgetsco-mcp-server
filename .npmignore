@@ -3,6 +3,7 @@ test/
 tests/
 coverage/
 
+public/
 src/
 
 .env
@@ -19,6 +20,9 @@ tsconfig.json
 eslint.config.ts
 .prettier*
 *.md
+Dockerfile
+.dockerignore
+fly.toml
 
 node_modules/
 package-lock.json
