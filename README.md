@@ -13,9 +13,9 @@ MCP Server for Budgetsco, enabling personal finance management through transacti
 
 ## Prerequisites
 
-- Node.js (version 22.x recommended)
+- Node.js (version 26.x recommended)
   - Check your Node.js version with: `node --version`
-- pnpm (version 11.x recommended, or enable via `corepack enable`)
+- pnpm (version 11.x recommended)
   - Check your pnpm version with: `pnpm --version`
 - A Budgetsco personal access token
 
