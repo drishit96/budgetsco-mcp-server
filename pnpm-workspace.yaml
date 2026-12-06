@@ -1,0 +1,4 @@
+allowBuilds:
+  "@modelcontextprotocol/inspector": false
+  esbuild: true
+minimumReleaseAgeStrict: true
