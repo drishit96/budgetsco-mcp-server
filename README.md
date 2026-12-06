@@ -15,6 +15,8 @@ MCP Server for Budgetsco, enabling personal finance management through transacti
 
 - Node.js (version 22.x recommended)
   - Check your Node.js version with: `node --version`
+- pnpm (version 11.x recommended, or enable via `corepack enable`)
+  - Check your pnpm version with: `pnpm --version`
 - A Budgetsco personal access token
 
 ## Setup
@@ -26,7 +28,7 @@ MCP Server for Budgetsco, enabling personal finance management through transacti
    ```
 3. Install dependencies:
    ```bash
-   npm install
+   pnpm install
    ```
 
 ## Available Tools
@@ -66,14 +68,14 @@ The server provides several tools for managing personal finances:
 
 Available commands:
 
-- `npm run dev`: Launch [MCP Inspector](https://github.com/modelcontextprotocol/inspector) against the stdio server (`tsx src/server.ts`)
-- `npm run dev:http`: Run the Streamable HTTP server in development (`tsx src/http.ts`)
-- `npm run start`: Run the stdio server
-- `npm run start:http`: Run the built Streamable HTTP server (`node dist/http.js`)
-- `npm run build`: Build the project
-- `npm run lint`: Run linting checks
-- `npm run format`: Format code
-- `npm run test`: Run tests
+- `pnpm run dev`: Launch [MCP Inspector](https://github.com/modelcontextprotocol/inspector) against the stdio server (`tsx src/server.ts`)
+- `pnpm run dev:http`: Run the Streamable HTTP server in development (`tsx src/http.ts`)
+- `pnpm run start`: Run the stdio server
+- `pnpm run start:http`: Run the built Streamable HTTP server (`node dist/http.js`)
+- `pnpm run build`: Build the project
+- `pnpm run lint`: Run linting checks
+- `pnpm run format`: Format code
+- `pnpm run test`: Run tests
 
 ## Configuration
 

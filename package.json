@@ -2,12 +2,13 @@
   "name": "@budgetsco/mcp",
   "version": "1.0.0",
   "main": "dist/server.js",
+  "packageManager": "pnpm@11.5.0",
   "scripts": {
     "build": "tsc",
     "postbuild": "shx chmod +x dist/*.js",
     "start": "tsx src/server.ts",
     "start:http": "node dist/http.js",
-    "dev": "npx @modelcontextprotocol/inspector tsx src/server.ts",
+    "dev": "mcp-inspector tsx src/server.ts",
     "dev:http": "tsx src/http.ts",
     "lint": "prettier --check . && eslint . && tsc --noEmit",
     "test": "vitest run src",
@@ -33,7 +34,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.5.2",
-    "jose": "^6.3.0",
+    "jose": "^6.2.19",
     "zod": "^4.6.7"
   },
   "release": {

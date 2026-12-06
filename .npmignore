@@ -25,6 +25,7 @@ Dockerfile
 fly.toml
 
 node_modules/
-package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
 
 LICENSE
